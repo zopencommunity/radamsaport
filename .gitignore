@@ -11,3 +11,6 @@ radamsa.c
 lib/
 bin/ol
 bin/radamsa
+radamsa/
+log.STABLE/
+install/
