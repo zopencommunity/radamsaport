@@ -1,0 +1,85 @@
+diff --git a/zos_force.h b/zos_force.h
+new file mode 100644
+index 0000000..60c7bd8
+--- /dev/null
++++ b/zos_force.h
+@@ -0,0 +1,47 @@
++/* z/OS forced-include header for Owl Lisp generated C (ol / radamsa).
++ * Injected via clang -include so the generated code needs no edits for
++ * headers and missing POSIX constants. The nanosecond stat members are
++ * fixed by runtime-patches/stat-zos.patch (textual, 3 lines). */
++#ifndef ZOS_FORCE_H
++#define ZOS_FORCE_H
++
++#define _ALL_SOURCE 1
++#define _XOPEN_SOURCE 600
++#define _OPEN_SYS_SOCK_IPV6_OPT 1
++#ifndef NSIG
++#define NSIG 42
++#endif
++
++#include <unistd.h>
++#include <sys/socket.h>
++#include <netinet/in.h>
++#include <arpa/inet.h>
++#include <netdb.h>
++#include <sys/stat.h>
++#include <string.h>
++#include <stddef.h>
++
++/* POSIX constants missing from z/OS LE headers */
++#ifndef O_DIRECTORY
++#define O_DIRECTORY 0
++#endif
++#ifndef CLOCK_PROCESS_CPUTIME_ID
++#define CLOCK_PROCESS_CPUTIME_ID 2
++#endif
++#ifndef CLOCK_THREAD_CPUTIME_ID
++#define CLOCK_THREAD_CPUTIME_ID 3
++#endif
++#ifndef AT_SYMLINK_NOFOLLOW
++#define AT_SYMLINK_NOFOLLOW 0x100
++#endif
++#ifndef AT_FDCWD
++#define AT_FDCWD -100
++#endif
++
++/* functions provided by zos_shims.c (missing on z/OS LE) */
++size_t strnlen(const char *s, size_t n);
++int fstatat(int fd, const char *path, struct stat *st, int flags);
++int fchmodat(int fd, const char *path, mode_t mod, int flags);
++int fchownat(int fd, const char *path, uid_t uid, gid_t gid, int flags);
++
++#endif /* ZOS_FORCE_H */
+diff --git a/zos_shims.c b/zos_shims.c
+new file mode 100644
+index 0000000..bdafde1
+--- /dev/null
++++ b/zos_shims.c
+@@ -0,0 +1,26 @@
++/* z/OS shims for Owl Lisp generated C runtime. Compiled alongside
++ * ol-0.2.2.c and the generated radamsa.c. */
++#include "zos_force.h"
++
++size_t strnlen(const char *s, size_t n) {
++   size_t i = 0;
++   while (i < n && s[i]) i++;
++   return i;
++}
++
++/* z/OS LE has no *at() family; fall back to the plain calls
++ * (follow-symlinks semantics; the nofollow flag is ignored). */
++int fstatat(int fd, const char *path, struct stat *st, int flags) {
++   (void)fd; (void)flags;
++   return stat(path, st);
++}
++
++int fchmodat(int fd, const char *path, mode_t mod, int flags) {
++   (void)fd; (void)flags;
++   return chmod(path, mod);
++}
++
++int fchownat(int fd, const char *path, uid_t uid, gid_t gid, int flags) {
++   (void)fd; (void)flags;
++   return chown(path, uid, gid);
++}

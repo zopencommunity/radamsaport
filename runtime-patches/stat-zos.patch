@@ -1,0 +1,16 @@
+--- ol-0.2.2.c
++++ ol-0.2.2.c
+@@ -21177,9 +21177,9 @@
+             if ((allocp(a) ? fstatat(AT_FDCWD, (char *)a + W, &st, flg) : fstat(immval(a), &st)) == 0) {
+                word lst = INULL;
+                lst = cons(onum(st.st_blocks, 1), lst);
+                lst = cons(onum(st.st_blksize, 1), lst);
+-               lst = cons(onum(st.st_ctim.tv_sec * INT64_C(1000000000) + st.st_atim.tv_nsec, 1), lst);
+-               lst = cons(onum(st.st_mtim.tv_sec * INT64_C(1000000000) + st.st_atim.tv_nsec, 1), lst);
+-               lst = cons(onum(st.st_atim.tv_sec * INT64_C(1000000000) + st.st_atim.tv_nsec, 1), lst);
++               lst = cons(onum(st.st_ctime * INT64_C(1000000000), 1), lst);
++               lst = cons(onum(st.st_mtime * INT64_C(1000000000), 1), lst);
++               lst = cons(onum(st.st_atime * INT64_C(1000000000), 1), lst);
+                lst = cons(onum(st.st_size, 1), lst);
+                lst = cons(onum(st.st_rdev, 0), lst);
+                lst = cons(onum(st.st_gid, 0), lst);

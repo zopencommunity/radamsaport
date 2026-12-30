@@ -1,0 +1,13 @@
+log/
+log.DEV/
+log.STABLE/
+build/
+install/
+.pip-cache/
+.zoslib_hooks/
+
+ol-0.2.2.c*
+radamsa.c
+lib/
+bin/ol
+bin/radamsa
